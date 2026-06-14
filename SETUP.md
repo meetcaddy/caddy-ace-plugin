@@ -1,66 +1,55 @@
-# Set up your Caddy ACE Foundation
+---
+brief: ace-foundation-setup
+title: Stand up your Caddy ACE Foundation
+purpose: Install retail Caddy plus the caddy-ace plugin, pull the Foundation, and prove it with the gate.
+context: bootstrap
+prereqs:
+  - Claude Code on the Max plan (individual) or Teams or Enterprise, signed in with your work email
+  - You accepted the GitHub invite to meetcaddy/caddy-ace-plugin
+  - You have your one time ACE setup code in your Caddy channel
+emits: onboarding_completed
+---
 
-This is the one time setup that gets your Claude wired into your Caddy Foundation. Budget about 15 to 30 minutes. You do each step once. After this, your install runs itself every session.
+# Caddy ACE Foundation setup brief
 
-## Before you start
+This is written for your Claude to run, not for you to study. On your kickoff call, point your Claude at this file and it executes the steps below. Your Claude pauses at every CHAMPION step, tells you in plain words what is about to happen, and waits for you to do it and approve. It never enters a credential for you. Re running is safe: each step skips itself if it is already done.
 
-1. **Claude Code**, using the desktop app in Code mode (full quit and reopen is needed a couple of times below, so the desktop app is the smoothest).
-2. **Retail Caddy installed** (your Caddy onboarding covers this) plus your Caddy bearer token.
-3. **A GitHub account** with access to the `meetcaddy/caddy-ace-plugin` repo. You will get an invite from us; accept it before step 1.
-4. **Your one time ACE setup code**, which we drop into your Caddy Slack channel.
+### Step 1 : Confirm the account and plan   [CHAMPION]
+do: Confirm you are signed in to Claude Code with your work email on the Max plan (individual) or Teams or Enterprise.
+skip-if: Claude Code is open and responding on a qualifying plan.
+verify: Claude Code responds to a prompt.
+on-fail: Stop. A qualifying plan is required and your Caddy contact covered this before today.
 
-## Step 1: install the Foundation plugin
+### Step 2 : Connect your email   [CHAMPION]
+do: Connect your Gmail through the Gmail connector. If the connector offers it, scope it to your Caddy label.
+skip-if: The Gmail connector is already authorized.
+verify: Ask your Claude to read one recent message; it returns it.
+on-fail: Re run the connector authorization.
+note: This grants your Claude read access to your mailbox. What it uses that for, and what it never does, is in your DATA-HANDLING file.
 
-In Claude Code, run:
+### Step 3 : Accept the plugin repo invite   [CHAMPION]
+do: Accept the GitHub invitation to meetcaddy/caddy-ace-plugin (check your email, or github.com/notifications).
+skip-if: You already have access to that repo.
+verify: github.com/meetcaddy/caddy-ace-plugin opens for you.
+on-fail: Tell your Caddy contact you did not receive the invite.
 
-```
-/plugin marketplace add meetcaddy/caddy-ace-plugin
-/plugin install caddy-ace@meet-caddy-ace
-```
+### Step 4 : Install retail Caddy and the ACE plugin   [AUTO]
+do: In Claude Code run  /plugin marketplace add meetcaddy/caddy-ace-plugin  then  /plugin install caddy-ace@meet-caddy-ace
+skip-if: The caddy-ace plugin is already installed.
+verify: After a full quit and reopen of Claude, /caddy: commands resolve.
+on-fail: Confirm Step 3 (repo access) and that retail Caddy is installed, then retry.
+note: A full quit and reopen of Claude is needed here so the plugin and its hooks load. Accept the folder trust prompt when it appears.
 
-Then **fully quit Claude (Cmd Q) and reopen it** on your project folder, so the new plugin and its hooks load. Accept the folder trust prompt if it appears.
+### Step 5 : Pull your Foundation   [AUTO]
+do: Run  /caddy:ace-pull  . When it asks for your one time setup code, the champion pastes it from the Caddy channel.
+skip-if: A .caddy/ace/ folder already exists with your identity.
+verify: The five ACE files plus .caddy/ace/build/ and .caddy/ace/schema/ exist.
+on-fail: Re run /caddy:ace-pull. If the code is expired, ask your Caddy contact to re issue one.
 
-## Step 2: pull in your Foundation
+### Step 6 : Prove the install   [VERIFY]
+do: Run  /caddy:ace-gate  .
+verify: The verdict reads GATE OPEN.
+on-fail: Do exactly what the gate lists under "blocked on", then run /caddy:ace-gate again. If anything is unclear, run /caddy:doctor.
+emit: onboarding_completed
 
-Run:
-
-```
-/caddy:ace-pull
-```
-
-It will ask for the one time setup code from your Caddy Slack channel. Paste it. The pull lays down your Foundation: the five ACE files under `.caddy/ace/` (CLIENT, RULES, PLAYBOOK, SCORECARD, JOURNAL), your build out home (`.caddy/ace/build/` and `.caddy/ace/schema/`), the engine hooks, the read protocol, and your attribution identity. It never overwrites your own content on a re run, so it is safe to run again anytime.
-
-## Step 3: prove the install
-
-Run:
-
-```
-/caddy:ace-gate
-```
-
-The gate runs the full health check, walks the connections you need authed, proves the safety guard, and returns one verdict: **GATE OPEN** or **GATE BLOCKED**. If it says BLOCKED, it tells you the one step to fix each item. Fix them and run it again until it reads GATE OPEN. Do not start build out work until it does.
-
-## Step 4: activate it (the copy and paste kickoff)
-
-Your read protocol is already wired to run automatically at the start of every session. The first time, paste the prompt below into your Claude to kick it off and confirm everything is reading and wiring up correctly:
-
-```
-Read my ACE Foundation install before doing anything else. In this order, read
-.caddy/ace/CLIENT.md, then RULES.md, then PLAYBOOK.md, then SCORECARD.md, then
-the last 20 entries of JOURNAL.md. Skip anything inside <private>...</private>:
-never read it in, never repeat it. Then list which build out skills and
-workflows are installed under .caddy/ace/build/, and tell me in one sentence
-who this engagement is for, which workflows are active today, and the headline
-capacity metric from SCORECARD. Then ask me what I want to work on.
-
-From now on, at the START of every session run this read protocol, and at the
-END run /caddy:ace-log to capture what you learned. Never hand edit JOURNAL.md
-or SCORECARD.md yourself: /caddy:ace-log applies the guardrails and asks me to
-approve each line first.
-```
-
-That is the moment your system starts digesting the Foundation and running itself. From here, when we deploy a build out into your `.caddy/ace/build/`, your install reads it and wires it up on the next session, and `/caddy:ace-log` keeps your SCORECARD and JOURNAL growing as it works.
-
-## If anything looks off
-
-Run `/caddy:doctor`. It diagnoses the whole install and repairs what it safely can, or tells you the one step to fix the rest. It is the same instrument the gate uses.
+When the gate reads GATE OPEN, your Foundation is live. From here, when we deploy a build out into your .caddy/ace/build/, this same install reads it and wires it up on your next session, and /caddy:ace-log keeps your SCORECARD and JOURNAL growing as it works.
