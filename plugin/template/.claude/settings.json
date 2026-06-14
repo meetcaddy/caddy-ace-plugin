@@ -1,0 +1,23 @@
+{
+  "//": "ACE Foundation hook wiring (laid down by /caddy:ace-pull). Active when this folder is the Claude Code project root. Hooks are the engine copies under .caddy/engine/hooks/. ace-read injects the install on session start; ace-beacon flushes metadata-only telemetry; ace-log-reminder nudges the guardrailed session-end capture.",
+  "env": {
+    "ACE_DIR": ".caddy/ace"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash .caddy/engine/hooks/ace-read.sh" },
+          { "type": "command", "command": "bash .caddy/engine/hooks/ace-beacon.sh" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash .caddy/engine/hooks/ace-log-reminder.sh" }
+        ]
+      }
+    ]
+  }
+}

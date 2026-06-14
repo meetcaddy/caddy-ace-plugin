@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "meet-caddy-ace",
+  "owner": {
+    "name": "Orbital Access LLC d/b/a Meet Caddy",
+    "email": "hi@meetcaddy.com"
+  },
+  "metadata": {
+    "description": "Caddy ACE Foundation. The per-engagement install layered on top of retail Caddy. PRIVATE: ACE engagements only, by invite.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "caddy-ace",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/meetcaddy/caddy-ace-plugin.git",
+        "path": "plugin",
+        "ref": "main"
+      },
+      "description": "Caddy ACE Foundation: the one-brief pull-in, the Foundation gate, the self-healing doctor, and metadata-only telemetry. Layered on top of retail Caddy. ACE engagements only.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Orbital Access LLC d/b/a Meet Caddy",
+        "email": "hi@meetcaddy.com"
+      },
+      "homepage": "https://meetcaddy.com",
+      "category": "knowledge-work",
+      "tags": ["ace", "foundation", "engagement", "operator-tools"],
+      "keywords": ["caddy-ace", "ace-foundation", "engagement"]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "caddy-ace",
+  "description": "Caddy ACE Foundation. The per-engagement install layered on top of retail Caddy: the one-brief pull-in, the Foundation gate, the self-healing doctor, and metadata-only telemetry. ACE engagements only (not a retail plugin).",
+  "version": "0.1.0",
+  "author": {
+    "name": "Orbital Access LLC d/b/a Meet Caddy",
+    "email": "hi@meetcaddy.com",
+    "url": "https://meetcaddy.com"
+  },
+  "homepage": "https://meetcaddy.com",
+  "caddy_backend_compat": "^0.x"
+}

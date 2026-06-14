@@ -1,0 +1,33 @@
+#!/bin/sh
+# ACE Living-Install pre-commit guard  —  ace-guard pre-commit (installed by install-ace-guard.sh)
+#
+# Runs ace-guard.sh (deterministic PII / <private> / SCORECARD-integrity scan) over the install's 5 ACE
+# files before every commit, so a privacy or billing violation can never get committed. This is the
+# MECHANICAL backstop that holds on BOTH delivery paths — the SessionStart hook (ace-read.sh) and the
+# portable CLAUDE.md read protocol — because it scans the files at rest, regardless of how they were read.
+#
+# Safe in any repo: if there is no ACE install (.caddy/ace absent) it exits 0 (nothing to guard).
+# Installed/refreshed by .caddy/engine/hooks/install-ace-guard.sh. Do NOT bypass with --no-verify (CARL rule 5).
+
+# Run any pre-existing pre-commit first (preserved by install-ace-guard.sh on install), so we chain rather
+# than clobber a prior hook (e.g. a gitleaks secret-scan baseline).
+PREV=$(git rev-parse --git-path hooks/pre-commit.pre-ace 2>/dev/null)
+if [ -n "$PREV" ] && [ -x "$PREV" ]; then
+  "$PREV" "$@" || exit $?
+fi
+
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+ACE_DIR="${ACE_DIR:-$ROOT/.caddy/ace}"
+GUARD="$ROOT/.caddy/engine/hooks/ace-guard.sh"
+
+# No install present -> nothing for this guard to do.
+[ -d "$ACE_DIR" ] || exit 0
+
+if [ ! -f "$GUARD" ]; then
+  echo "[ace pre-commit] $ACE_DIR exists but ace-guard.sh is missing at $GUARD."
+  echo "[ace pre-commit] The deterministic <private>/PII backstop is NOT running. Copy engine/hooks/ into"
+  echo "[ace pre-commit] .caddy/engine/hooks/ and re-run install-ace-guard.sh. Blocking this commit to be safe."
+  exit 1
+fi
+
+exec bash "$GUARD" "$ACE_DIR"
