@@ -4,14 +4,9 @@ The private distribution mirror for the **caddy-ace** Claude Code plugin: the AC
 
 ## For an ACE engagement client (you were invited to this repo)
 
-Install retail Caddy first (your Caddy onboarding walks you through it), then add this marketplace and install the ACE Foundation inside Claude Code:
+Your setup lives in [`SETUP.md`](SETUP.md). It is written for your Claude to run end to end: point your Claude at that file and it installs retail Caddy (the base layer that ships BASE and CARL), installs this ACE plugin, wires everything up, pulls your Foundation, and proves it with the gate. Every step is safe to re run, and your Claude pauses for you at anything that needs your approval.
 
-```sh
-/plugin marketplace add meetcaddy/caddy-ace-plugin
-/plugin install caddy-ace@meet-caddy-ace
-```
-
-Then run `/caddy:ace-pull` and redeem the one time setup code from your Caddy channel. It lays down your Foundation (the five ACE files, the build out home, the hooks, the read protocol). Run `/caddy:ace-gate` to prove the install end to end before any build out begins.
+During the pull you redeem a one time setup code from your Caddy channel. When the gate reads GATE OPEN, your Foundation is live and ready for build out.
 
 ## What is in here
 
