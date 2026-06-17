@@ -28,6 +28,18 @@ rm -rf "$MIRROR_ROOT/plugin"
 mkdir -p "$MIRROR_ROOT/plugin"
 git -C "$CADDY_APP_REPO" archive origin/main:ace-plugin | tar -x -C "$MIRROR_ROOT/plugin/"
 
+# The client onboarding brief SETUP.md is authored canonically at ace-plugin/SETUP.md but lives at the
+# MIRROR ROOT here (it is what README links and what a client points their Claude at). Pull it to the
+# root and drop the in-plugin copy. Guarded so this is a no-op until the canonical file lands on
+# caddy-app origin/main (forward-compatible with either merge order).
+if git -C "$CADDY_APP_REPO" cat-file -e origin/main:ace-plugin/SETUP.md 2>/dev/null; then
+  echo "[refresh] syncing SETUP.md from canonical to mirror root..."
+  git -C "$CADDY_APP_REPO" show origin/main:ace-plugin/SETUP.md > "$MIRROR_ROOT/SETUP.md"
+  rm -f "$MIRROR_ROOT/plugin/SETUP.md"
+else
+  echo "[refresh] NOTE: canonical ace-plugin/SETUP.md not on caddy-app origin/main yet; left mirror SETUP.md unchanged."
+fi
+
 echo "[refresh] done. Review the diff, then commit + push:"
 echo "    git -C \"$MIRROR_ROOT\" add -A && git -C \"$MIRROR_ROOT\" commit -m 'chore: refresh caddy-ace plugin from canonical' && git -C \"$MIRROR_ROOT\" push"
 echo "[refresh] NOTE: if marketplace.json pins a sha/tag (vs ref: main), bump it to the new plugin commit."
