@@ -1,0 +1,6 @@
+{
+  "alg": "ed25519",
+  "key_id": "ace-brief-2026-06-17",
+  "spki_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA9FpdAJVX+c+Jf9y8PA7cbf6nl85sbh2DojDCkquPTM8=\n-----END PUBLIC KEY-----\n",
+  "note": "Pinned Caddy build-out signing PUBLIC key (1c / H-7). The client verifies build/MANIFEST.json.sig against spki_pem; the matching PRIVATE key is the caddy-app GitHub Actions secret ACE_BRIEF_SIGNING_KEY (write-only). Public key only — safe to commit (stored as JSON because *.pem is gitignored as a blanket secrets guard). Rotation: add the new key_id + spki_pem, re-sign, retire the old once no install pins it."
+}

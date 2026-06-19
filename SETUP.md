@@ -1,11 +1,10 @@
 ---
 brief: ace-foundation-setup
 title: Stand up your Caddy ACE Foundation
-purpose: Install retail Caddy plus the caddy-ace plugin, pull the Foundation, and prove it with the gate.
+purpose: Install the caddy-ace plugin, pull the Foundation (which wires BASE + CARL from the plugin's own bundled source), and prove it with the gate.
 context: bootstrap
 prereqs:
   - Claude Code on the Max plan (individual) or Teams or Enterprise, signed in with your work email
-  - You accepted the GitHub invite to meetcaddy/caddy-ace-plugin
   - You have your one time ACE setup code in your Caddy channel
 emits: onboarding_completed
 ---
@@ -27,40 +26,20 @@ verify: Ask your Claude to read one recent message; it returns it.
 on-fail: Re run the connector authorization.
 note: This grants your Claude read access to your mailbox. What it uses that for, and what it never does, is in your DATA-HANDLING file.
 
-### Step 3 : Accept the plugin repo invite   [CHAMPION]
-do: Accept the GitHub invitation to meetcaddy/caddy-ace-plugin (check your email, or github.com/notifications).
-skip-if: You already have access to that repo.
-verify: github.com/meetcaddy/caddy-ace-plugin opens for you.
-on-fail: Tell your Caddy contact you did not receive the invite.
+### Step 3 : Install the ACE plugin   [AUTO]
+do: Have your Claude run this one line (in a Terminal, or its own Bash tool, since the desktop app's Code mode does not expose the /plugin command):  claude plugin marketplace add meetcaddy/caddy-ace-plugin && claude plugin install caddy-ace@meet-caddy-ace  . Then fully quit Claude (Cmd Q) and reopen once so it loads; the desktop app picks it up automatically from then on.
+skip-if: The caddy-ace plugin is already installed (/caddy:ace-pull resolves).
+verify: After the reopen, /caddy:ace-pull resolves.
+on-fail: If the install cannot find the plugin, re run the  claude plugin marketplace add meetcaddy/caddy-ace-plugin  line first, then the install line. Accept the folder trust prompt when it appears.
+note: ACE is self-contained. It does NOT install retail Caddy, needs NO Homebrew frameworks, and needs NO license token. The marketplace repo is public, so no GitHub access or invite is needed. Optional: append  --config setup_code=YOUR_CODE  to the install line to redeem your setup code right here, so Step 4 skips the paste. BASE and CARL are wired by /caddy:ace-pull in the next step from the plugin's own bundled copies.
 
-### Step 4 : Install retail Caddy, the base layer   [AUTO]
-do: The ACE Foundation rides on top of retail Caddy, so install that first. In your Terminal run, in order:  brew tap meetcaddy/caddy  ,  brew install caddy-frameworks  ,  caddy-link
-skip-if: brew list caddy-base succeeds.
-verify: brew list caddy-base returns files.
-on-fail: If brew is not found, install Homebrew first from brew.sh, then re run the three lines. caddy-link only creates symlinks under your ~/.claude folder.
-note: caddy-frameworks bundles BASE, CARL, and the rest from public sources. No license key or token is needed for ACE.
-
-### Step 5 : Install the Caddy plugins   [AUTO]
-do: In Claude Code add both plugins. First retail Caddy, which provides the base and carl setup commands:  /plugin marketplace add meetcaddy/caddy-plugin  then  /plugin install caddy@meet-caddy  . Then the ACE plugin:  /plugin marketplace add meetcaddy/caddy-ace-plugin  then  /plugin install caddy-ace@meet-caddy-ace  . Fully quit Claude (Cmd Q) and reopen once so both load.
-skip-if: Both the caddy and caddy-ace plugins are already installed.
-verify: After the reopen, /caddy:verify and /caddy:ace-pull both resolve.
-on-fail: Confirm Step 3 (repo access). Accept the folder trust prompt when it appears.
-note: A full quit and reopen is needed so the plugins and their hooks load.
-
-### Step 6 : Wire BASE and CARL   [AUTO]
-do: In Claude Code run  /caddy:base-setup  then  /caddy:carl-setup  . Restart Claude, or run /mcp, so both load.
-skip-if: /mcp shows base-mcp and carl-mcp connected.
-verify: /mcp lists base-mcp and carl-mcp as connected.
-on-fail: Re run the matching setup command. If a command is not found, confirm Step 5 finished, since these commands ship with the retail Caddy plugin.
-note: A one time local wiring step. It writes only under your ~/.caddy folder and registers two local helpers; nothing leaves your machine.
-
-### Step 7 : Pull your Foundation   [AUTO]
-do: Run  /caddy:ace-pull  . When it asks for your one time setup code, the champion pastes it from the Caddy channel.
+### Step 4 : Pull your Foundation   [AUTO]
+do: Run  /caddy:ace-pull  . If you passed  --config setup_code=...  at install it redeems automatically; otherwise it asks for your one time setup code and the champion pastes it from the Caddy channel. This also wires BASE + CARL (base-mcp and carl-mcp) at user scope from the ACE plugin's own bundled source, so no retail Caddy is needed. (Needs Node + npm on the Mac; if missing, the pull tells you to run: brew install node.)
 skip-if: A .caddy/ace/ folder already exists with your identity.
 verify: The five ACE files plus .caddy/ace/build/ and .caddy/ace/schema/ exist.
 on-fail: Re run /caddy:ace-pull. If the code is expired, ask your Caddy contact to re issue one.
 
-### Step 8 : Prove the install   [VERIFY]
+### Step 5 : Prove the install   [VERIFY]
 do: Run  /caddy:ace-gate  .
 verify: The verdict reads GATE OPEN.
 on-fail: Do exactly what the gate lists under "blocked on", then run /caddy:ace-gate again. If anything is unclear, run /caddy:doctor.

@@ -1,6 +1,6 @@
 {
   "name": "caddy-ace",
-  "description": "Caddy ACE Foundation. The per-engagement install layered on top of retail Caddy: the one-brief pull-in, the Foundation gate, the self-healing doctor, and metadata-only telemetry. ACE engagements only (not a retail plugin).",
+  "description": "Caddy ACE Foundation. The per-engagement install: the one-brief pull-in, the Foundation gate, the self-healing doctor, and metadata-only telemetry. Self-contained (vendors BASE + CARL; no retail Caddy, no Homebrew, no license token). ACE engagements only (not a retail plugin).",
   "version": "0.1.0",
   "author": {
     "name": "Orbital Access LLC d/b/a Meet Caddy",
@@ -8,5 +8,14 @@
     "url": "https://meetcaddy.com"
   },
   "homepage": "https://meetcaddy.com",
-  "caddy_backend_compat": "^0.x"
+  "caddy_backend_compat": "^0.x",
+  "userConfig": {
+    "setup_code": {
+      "type": "string",
+      "title": "ACE one-time setup code",
+      "description": "Optional. Your single-use cdyax_ setup code from your Caddy channel. If set at install time (claude plugin install caddy-ace@meet-caddy-ace --config setup_code=...), /caddy:ace-pull redeems it automatically; otherwise the pull prompts you to paste it. Single-use, expires in 72 hours.",
+      "sensitive": true,
+      "required": false
+    }
+  }
 }

@@ -14,9 +14,7 @@
     ],
     "Stop": [
       {
-        "hooks": [
-          { "type": "command", "command": "bash .caddy/engine/hooks/ace-log-reminder.sh" }
-        ]
+        "hooks": [{ "type": "command", "command": "bash .caddy/engine/hooks/ace-log-reminder.sh" }]
       }
     ]
   }

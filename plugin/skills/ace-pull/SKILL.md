@@ -1,12 +1,12 @@
 ---
-description: "Stand up (or update) the ACE Foundation on the champion's Mac in one command. Coach through the Mac permission gauntlet, confirm retail Caddy is installed so /caddy:* resolves, redeem the ONE-TIME setup code the client received in their Caddy channel (POST to the backend, which mints + returns this engagement's attribution-only identity token), write that identity to ~/.caddy/ace-identity.json, lay down the scrubbed .caddy/ace skeleton + engine hooks + CLAUDE.md read-protocol + DATA-HANDLING.md, stamp the per-client ALLOWLIST.txt, wire the ace-guard pre-commit, then hand off to /caddy:ace-gate. Idempotent: doubles as the update path and as the verb /caddy:doctor calls to re-pull one broken artifact without clobbering local build-out edits. Triggers: '/caddy:ace-pull', 'set up ACE', 'redeem my setup code', 'pull the ACE Foundation', 'install ACE', 'update ACE', 'refresh the ACE install', 're-pull a broken ACE file'."
+description: "Stand up (or update) the ACE Foundation on the champion's Mac in one command. Coach through the Mac permission gauntlet, redeem the ONE-TIME setup code the client received in their Caddy channel (POST to the backend, which mints + returns this engagement's attribution-only identity token), write that identity to ~/.caddy/ace-identity.json, lay down the scrubbed .caddy/ace skeleton + engine hooks + CLAUDE.md read-protocol + DATA-HANDLING.md, stamp the per-client ALLOWLIST.txt, wire the ace-guard pre-commit, wire base-mcp + carl-mcp from the plugin's own vendored source, then hand off to /caddy:ace-gate. Idempotent: doubles as the update path and as the verb /caddy:doctor calls to re-pull one broken artifact without clobbering local build-out edits. Triggers: '/caddy:ace-pull', 'set up ACE', 'redeem my setup code', 'pull the ACE Foundation', 'install ACE', 'update ACE', 'refresh the ACE install', 're-pull a broken ACE file'."
 ---
 
 # /caddy:ace-pull — the one-brief Foundation pull-in
 
 Stand up this engagement's **ACE Foundation** on the champion's Mac, in the Claude desktop app's
 Code mode, opened on the project folder. One command does the whole pull-in: it coaches through the
-Mac permission prompts, confirms retail Caddy is present, **redeems the one-time setup code** the
+Mac permission prompts, **redeems the one-time setup code** the
 client received in their Caddy channel, writes the returned identity token, lays down the scrubbed
 Foundation skeleton, wires the commit guard, and hands you to `/caddy:ace-gate`.
 
@@ -30,27 +30,27 @@ edits to the 5 ACE files (see "Idempotency and merge safety").
 > warning you about an "unidentified" item), that is the expected Apple gatekeeper behavior on a first
 > install, and the fix is two clicks. Stay on the call; I will tell you exactly what to click.
 
-## Step 0 — Prereq: retail Caddy must be installed (so /caddy:* resolves)
+## Step 0 — Prereq: the caddy-ace plugin + Node (so /caddy:* resolves and BASE/CARL can wire)
 
-The ACE Foundation rides on top of retail Caddy. If it is not installed, the `/caddy:*` commands
-(including this one and `/caddy:ace-gate`) will not resolve.
+The `/caddy:*` commands resolve from THIS plugin (caddy-ace) — if you reached this skill, it is installed.
+The one machine prerequisite is **Node.js + npm**: `base-mcp` and `carl-mcp` are small Node servers this
+pull lays down and registers (Step 6), so Node must be present. ACE does NOT ride on retail Caddy and needs
+NO Homebrew frameworks and NO license token.
 
 ```bash
-# Retail Caddy presence check (read-only).
-HAVE_FW=0; HAVE_MCP=0
-for f in caddy-base caddy-carl caddy-paul caddy-seed caddy-skillsmith caddy-aegis; do
-  brew list "$f" >/dev/null 2>&1 && HAVE_FW=1
-done
-command -v claude >/dev/null 2>&1 && claude mcp get caddy >/dev/null 2>&1 && HAVE_MCP=1
-if [ "$HAVE_FW" -eq 1 ] || [ "$HAVE_MCP" -eq 1 ]; then
-  echo "PREREQ OK  retail Caddy detected; /caddy:* will resolve."
+# Prereq check (read-only): Node + npm + the claude CLI (needed to register the MCP servers at user scope).
+MISS=""
+command -v node   >/dev/null 2>&1 || MISS="$MISS node"
+command -v npm    >/dev/null 2>&1 || MISS="$MISS npm"
+command -v claude >/dev/null 2>&1 || MISS="$MISS claude-cli"
+if [ -z "$MISS" ]; then
+  echo "PREREQ OK  Node + npm + claude CLI present."
 else
-  echo "PREREQ MISSING  retail Caddy is not installed on this Mac."
+  echo "PREREQ MISSING:$MISS  Install Node (macOS: brew install node) and ensure the 'claude' CLI is on PATH, then re-run."
 fi
 ```
 
-If **MISSING**, stop and route to the retail install first (Homebrew tap + the Mirror plugin), confirm
-with `/caddy:verify`, then come back. (This is also check 0 in `/caddy:ace-gate`.)
+If **node/npm** is missing, install Node (macOS: `brew install node`), then re-run.
 
 ## Step 1 — Walk the Mac permission gauntlet, only as needed
 
@@ -81,10 +81,18 @@ spent by this call.
 ```bash
 CADDY_ACE_ENDPOINT="${CADDY_ACE_ENDPOINT:-https://api.meetcaddy.com/api/ace-foundation}"
 
-# Read the setup code masked (screen-share off is good practice, though the code is single-use).
-printf 'Paste your one-time setup code (input hidden), then press Return: '
-stty -echo 2>/dev/null; read -r CODE; stty echo 2>/dev/null; printf '\n'
-[ -n "$CODE" ] || { echo "ABORTED  no setup code entered."; exit 1; }
+# Prefer the setup code passed at install time via `claude plugin install --config setup_code=...`
+# (Claude injects it as CLAUDE_PLUGIN_OPTION_SETUP_CODE; sensitive, stored in the OS keychain, never in
+# the project or git). Otherwise prompt with hidden input. Either way it is single-use and is spent by
+# the redeem POST below.
+CODE="${CLAUDE_PLUGIN_OPTION_SETUP_CODE:-}"
+if [ -n "$CODE" ]; then
+  echo "SETUP CODE  using the code supplied at install time (--config setup_code)."
+else
+  printf 'Paste your one-time setup code (input hidden), then press Return: '
+  stty -echo 2>/dev/null; read -r CODE; stty echo 2>/dev/null; printf '\n'
+fi
+[ -n "$CODE" ] || { echo "ABORTED  no setup code supplied at install and none entered."; exit 1; }
 
 HTTP="$(curl -sS -m 30 -o /tmp/ace_pull_resp.json -w '%{http_code}' -X POST "$CADDY_ACE_ENDPOINT" \
   -H 'Content-Type: application/json' \
@@ -162,7 +170,24 @@ sh .caddy/engine/hooks/install-ace-guard.sh
 If the project is not a git repo yet, the script says so. Walk the client through `git init` (one-time,
 non-destructive), then re-run.
 
-## Step 6 — Hand off to the gate
+## Step 6 — Wire BASE + CARL (self-contained)
+
+Lay down and register `base-mcp` (BASE workspace state) and `carl-mcp` (CARL decision logging + the
+`caddy-safety` rule injection) at Claude Code **user scope**, from this plugin's OWN vendored source. No
+retail Caddy plugin, no Homebrew, no license token: ACE ships its own copies and registers them with the
+`claude mcp add` CLI, which works in the desktop app's Code mode (the `/plugin` slash command is not
+needed). Idempotent, so it is safe on a re-run or a `/caddy:doctor` re-pull.
+
+```bash
+bash "$CLAUDE_PLUGIN_ROOT/scripts/wire-base-carl.sh"
+```
+
+This copies the vendored servers to `~/.caddy/base` and `~/.carl`, runs `npm install` in each, registers
+both at user scope, seeds the CARL workspace + the Caddy-managed `caddy-safety` domain, and wires the CARL
+prompt hook. After it finishes, restart Claude (or run `/mcp`) so both load; they then show connected in
+every session, including the desktop app. (Needs Node + npm from Step 0.)
+
+## Step 7 — Hand off to the gate
 
 > Foundation is in place. **Now run `/caddy:ace-gate`** to prove the install end to end (identity,
 > skeleton, core skills, read-protocol, auth preflight, guard block test, telemetry). Build-out cannot
@@ -203,7 +228,9 @@ raw path or raw free text. Route the redacted packet to hi@meetcaddy.com.
 - **Never accept the setup code or identity token in the chat.** If pasted into the conversation, treat
   it as exposed and route to us for a fresh code.
 - **Never show a repo URL, an org, or a git command to the client.** GitHub stays abstracted away.
-- **Never auto-install a new MCP.** 
+- **Never auto-install a new THIRD-PARTY MCP.** `base-mcp` and `carl-mcp` are first-party ACE Foundation
+  components, vendored in this plugin and wired by Step 6 from that vendored source; that is not a
+  third-party install.
 - **The identity token is attribution-only**, lives only at `~/.caddy/ace-identity.json`, and is never
   committed. A missing or rejected token is a silent no-op, never a block.
 - **Never overwrite build-out content** in the 5 ACE files on a re-run; refresh scaffolding only.

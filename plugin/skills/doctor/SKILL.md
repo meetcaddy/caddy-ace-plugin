@@ -46,7 +46,7 @@ ever auto-applied — anything else is GUIDED or ESCALATE. Each is idempotent an
 reversible, and each is logged with before/after state and an undo hint.
 
 1. **Re-add an auth/MCP registration that is already vetted.** Re-register a core
-   MCP (`base-mcp`, `carl-mcp`, `caddy`) at **user scope** when it exists on disk
+   MCP (`base-mcp`, `carl-mcp`) at **user scope** when it exists on disk
    but lost its registration. Undo hint: `claude mcp remove <name> --scope user`.
 2. **Append a PATH export to the shell profile.** Add a single, marker-tagged
    `export PATH` line for `~/.local/bin` when it is missing. Undo hint: delete the
@@ -102,10 +102,12 @@ Each check below carries its disposition when it is not healthy.
    (`ace-start`, `ace-log`, `draft`, `connect`, `doctor`, `ace-pull`). *Any
    missing → GUIDED (re-pull / restart Claude Code).* `voice.md` is a build-out
    toggle: a thin or absent voice profile is a WARN, never a FAIL.
-7. **MCP servers connected** — `caddy`, `base-mcp`, `carl-mcp` are registered at
-   user scope and on disk. *Present on disk, lost / wrong-scope registration →
-   AUTO-FIX (1 or 3); shadow `.mcp.json` found → AUTO-FIX (4); absent from disk →
-   GUIDED (run the matching `*-setup`).*
+7. **MCP servers connected** — `base-mcp` and `carl-mcp` are registered at user
+   scope and on disk (wired by `/caddy:ace-pull` from this plugin's own vendored
+   source). *Present on disk, lost / wrong-scope registration → AUTO-FIX (1 or 3);
+   shadow `.mcp.json` found → AUTO-FIX (4); absent from disk → GUIDED (run
+   `/caddy:ace-pull`).* The retail `caddy` MCP is a license-bound proxy and is
+   **optional** for ACE — a WARN only, never a block.
 
 There is **no retail license-401 check.** ACE is retail-only-free at the
 attribution layer: there is no license-enforcement gate to verify, and a
@@ -286,6 +288,16 @@ else
   ok "identity token resolves (~/.caddy/ace-identity.json parses, non-empty)"
 fi
 
+# CHECK 3b — gate-open sentinel (advisory; WARN if missing, never FAIL — the backend is the source of truth for 'live')
+GATEFILE="$CADDY_DIR/ace-gate-status.json"
+if [ ! -f "$GATEFILE" ]; then
+  warn "gate sentinel absent (~/.caddy/ace-gate-status.json). Re-run /caddy:ace-gate to restore it."
+elif [ -n "$PY" ] && ! "$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("gate_opened_at") else 1)' "$GATEFILE" 2>/dev/null; then
+  warn "gate sentinel exists but does not parse / has no gate_opened_at. Re-run /caddy:ace-gate."
+else
+  ok "gate sentinel present (~/.caddy/ace-gate-status.json)."
+fi
+
 # CHECK 4 — ace-guard wired as pre-commit
 GROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
 if [ -z "$RESOLVED_ACE" ]; then
@@ -328,7 +340,9 @@ check_mcp() { # $1=name $2=index.js path (empty = remote/no fixed file)
     regscope="$(claude mcp get "$name" 2>/dev/null | grep -E '^[[:space:]]*Scope:' | head -1 \
       | sed -E 's/^[[:space:]]*Scope:[[:space:]]*//' | tr -d '\r')"
   fi
-  setup="/caddy:${name%-mcp}-setup"
+  # base-mcp / carl-mcp are wired by /caddy:ace-pull from THIS plugin's own vendored source (self-contained;
+  # NOT the retail /caddy:base-setup / carl-setup). Route any repair back through it — it is idempotent.
+  setup="/caddy:ace-pull"
   if [ -z "$CLAUDE_BIN" ]; then
     if [ -n "$idx" ] && [ "$onfile" -eq 1 ]; then ok "$name present on disk (claude CLI not on PATH; cannot confirm scope)";
     elif [ -n "$idx" ]; then guide "$name missing on disk. One step: run $setup."; else warn "$name: claude CLI not on PATH; cannot confirm registration."; fi
@@ -365,7 +379,13 @@ check_mcp() { # $1=name $2=index.js path (empty = remote/no fixed file)
     *) ok "$name connected ($regscope)";;
   esac
 }
-check_mcp caddy ""
+# caddy MCP is the RETAIL-LICENSE proxy (needs CADDY_BEARER_TOKEN + the meetcaddy backend). ACE is
+# license-free, so its absence is a WARN, never a gate blocker — never route it to a setup command.
+if [ -n "$CLAUDE_BIN" ] && claude mcp get caddy >/dev/null 2>&1; then
+  ok "caddy (retail) MCP connected (optional for ACE)"
+else
+  warn "caddy (retail) MCP not connected. ACE is license-free and does not need it; never blocks the gate."
+fi
 check_mcp base-mcp "$BASE_IDX"
 check_mcp carl-mcp "$CARL_IDX"
 

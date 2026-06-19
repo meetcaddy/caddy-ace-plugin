@@ -1,10 +1,10 @@
-# Caddy ACE plugin (private mirror)
+# Caddy ACE plugin
 
-The private distribution mirror for the **caddy-ace** Claude Code plugin: the ACE Foundation that layers on top of retail Caddy. This repo is invite only. It is shared with active ACE engagement clients, and it is not the public retail plugin.
+The distribution mirror for the **caddy-ace** Claude Code plugin: the self-contained ACE Foundation. It vendors BASE and CARL and needs no retail Caddy, no Homebrew, and no license token. It is for ACE engagement clients, gated by a one time setup code, and it is not the retail Caddy plugin.
 
-## For an ACE engagement client (you were invited to this repo)
+## For an ACE engagement client
 
-Your setup lives in [`SETUP.md`](SETUP.md). It is written for your Claude to run end to end: point your Claude at that file and it installs retail Caddy (the base layer that ships BASE and CARL), installs this ACE plugin, wires everything up, pulls your Foundation, and proves it with the gate. Every step is safe to re run, and your Claude pauses for you at anything that needs your approval.
+Your setup lives in [`SETUP.md`](SETUP.md). It is written for your Claude to run end to end: point your Claude at that file and it installs this ACE plugin, wires up BASE and CARL from the plugin's own bundled copies, pulls your Foundation, and proves it with the gate. Every step is safe to re run, and your Claude pauses for you at anything that needs your approval.
 
 During the pull you redeem a one time setup code from your Caddy channel. When the gate reads GATE OPEN, your Foundation is live and ready for build out.
 

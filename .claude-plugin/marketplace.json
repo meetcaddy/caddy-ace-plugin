@@ -6,7 +6,7 @@
     "email": "hi@meetcaddy.com"
   },
   "metadata": {
-    "description": "Caddy ACE Foundation. The per-engagement install layered on top of retail Caddy. PRIVATE: ACE engagements only, by invite.",
+    "description": "Caddy ACE Foundation. The per-engagement install. Self-contained: vendors BASE and CARL, no retail Caddy required. ACE engagements only, gated by a one time setup code.",
     "version": "0.1.0"
   },
   "plugins": [
@@ -18,7 +18,7 @@
         "path": "plugin",
         "ref": "main"
       },
-      "description": "Caddy ACE Foundation: the one-brief pull-in, the Foundation gate, the self-healing doctor, and metadata-only telemetry. Layered on top of retail Caddy. ACE engagements only.",
+      "description": "Caddy ACE Foundation: the one-brief pull-in, the Foundation gate, the self-healing doctor, and metadata-only telemetry. Self-contained: vendors BASE and CARL, no retail Caddy required. ACE engagements only.",
       "version": "0.1.0",
       "author": {
         "name": "Orbital Access LLC d/b/a Meet Caddy",

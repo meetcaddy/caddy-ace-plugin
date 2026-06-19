@@ -46,12 +46,12 @@ and AUTO-FIXes where it safely can — everything the gate needs mechanically:
 - **`ace-guard` is wired** as the pre-commit hook
 - **telemetry** emits + round-trips (metadata-only, fail-open — a dark backend WARNs, never blocks)
 - the **core ACE skills** load this session
-- **`caddy` / `base-mcp` / `carl-mcp`** are connected at user scope
+- **`base-mcp` / `carl-mcp`** are connected at user scope (the retail `caddy` MCP is optional — a WARN in doctor, never a gate blocker)
 
-`doctor` also surfaces the **retail-Caddy prereq** implicitly: if it cannot find
-the `caddy` MCP or the core skills, the Foundation's prereq is missing — stop and
-run `/caddy:ace-pull` (which routes a bare machine to the retail install) before
-continuing.
+If `doctor` cannot find the ACE Foundation itself (the core ACE skills or the five
+files), the Foundation is not laid down — stop and run `/caddy:ace-pull`, which
+lays the Foundation **and** wires `base-mcp` + `carl-mcp` from this plugin's own
+vendored source. The retail `caddy` MCP is NOT a prereq; ACE is license-free.
 
 > **Fresh install:** `/caddy:ace-pull` writes new SessionStart hooks + `ACE_DIR`
 > into `.claude/settings.json`, which Claude Code only loads on a restart. If this
@@ -208,6 +208,18 @@ When **GATE BLOCKED**, fix the listed items and re-run `/caddy:ace-gate`.
 reads GATE OPEN, the Foundation is proven on this machine and the per-client
 build-out may begin.
 
+## On GATE OPEN — announce it (advisory, fail-open)
+
+The moment the verdict is **GATE OPEN**, run:
+
+    bash .caddy/engine/hooks/ace-gate-announce.sh
+
+It writes the local gate-status sentinel (`~/.caddy/ace-gate-status.json`, which `/caddy:doctor` reads) and
+beacons the backend so the engagement shows **live** on our side (our watchdog stops expecting it, and we know
+the client crossed the line). It is **advisory and fail-open**: a beacon error, an offline machine, or a
+missing identity token NEVER changes or blocks the verdict. The gate is locally authoritative. Skip it
+entirely on GATE BLOCKED.
+
 ## What this skill must never do
 
 - Never re-implement `doctor`'s mechanical checks — run `doctor` (Step 1) and read
@@ -221,3 +233,5 @@ build-out may begin.
   step, every time, including when the commit unexpectedly succeeds.
 - Never declare GATE OPEN unless Steps 1, 2, 3 PASS and Step 4 produced an
   orientation. Build-out commits stay forbidden until then.
+- Never let the gate-open announce hook change or block the verdict — it is advisory
+  and fail-open; the gate is locally authoritative and the beacon is just our heads-up.
