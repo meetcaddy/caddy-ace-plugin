@@ -2,7 +2,7 @@
 description: "Wire a new MCP integration into Caddy from a plain-language need, safely. Maps what you want to do ('send invoices', 'read my CRM', 'post to social') to a Caddy-VETTED MCP server from a curated allowlist, writes the config, prompts you to paste secrets into the env file yourself (never into chat), and runs caddy-agent-audit as a mandatory gate before anything goes live. Refuses to install unvetted servers by name or route business data to non-Anthropic models. Triggers: 'caddy connect', 'connect my <tool>', 'wire up <CRM/email/calendar/etc.>', 'add an integration', 'set up an MCP for X', 'what MCP do I need for Y'."
 ---
 
-# /caddy:connect — vetted, conversational MCP wiring
+# /caddy:connect: vetted, conversational MCP wiring
 
 Most "AI MCP installers" run any npm/PyPI package by name and let you paste secrets into the chat. That
 is exactly how an AI setup leaks credentials or installs a hostile server. `/caddy:connect` does the
@@ -14,7 +14,7 @@ keeps secrets out of the conversation.
    client emails" → email MCP; "manage my pipeline" → CRM MCP.)
 2. **Map to a vetted server** from the allowlist below. If the need maps to something NOT on the
    allowlist, say so and offer to (a) check the Caddy MCP registry for a vetted match, or (b) flag it for
-   review — do NOT install an unvetted server by name.
+   review. Do NOT install an unvetted server by name.
 3. **Write the config** into the user's MCP config (project or user scope as appropriate). Show the exact
    block before writing.
 4. **Secrets stay out of chat.** Tell the user the exact env var(s) needed and the file path to paste
@@ -40,12 +40,12 @@ keeps secrets out of the conversation.
 ## Hard rules
 - **Never** install an arbitrary npm/PyPI MCP by name on request. Allowlist or registry-vetted only.
 - **Never** route business data to a non-Anthropic model (no model-router/aggregator servers that egress
-  data — keeps the client's Annex III / sub-processors lean).
-- **Never** accept secrets in chat — env file only; least-privilege credentials (read-only DB roles, etc.).
+  data, keeps the client's Annex III / sub-processors lean).
+- **Never** accept secrets in chat: env file only; least-privilege credentials (read-only DB roles, etc.).
 - `caddy-agent-audit` gate is mandatory before "live." No gate, no go.
 - If unsure a server is safe, default to NOT installing and flag for review.
 
 ## Why this is the Caddy way
-The allowlist + audit gate + secrets-out-of-chat is the moat vs open-source installers — it's *safe by
+The allowlist + audit gate + secrets-out-of-chat is the moat vs open-source installers. It's *safe by
 construction*, which is what an owned, admin-level-deployed system on the client's own plan requires.
 Pairs with the ACE Exec Pack (whose agents need the client's stack wired to take action).
