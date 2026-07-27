@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # refresh-from-canonical.sh — re-sync plugin/ from the CANONICAL caddy-ace plugin on caddy-app `main`.
 #
-# The caddy-ace plugin is authored canonically at apps/caddy-app/ace-plugin/ (in the meetcaddy/caddy-app
+# The caddy-ace plugin is authored canonically at meetcaddy/code-base/caddy-app/ace-plugin/ (in the meetcaddy/caddy-app
 # private backend repo). This mirror is a GENERATED, customer-safe copy — same discipline as the retail
 # caddy-plugin mirror. Run this after a plugin change lands on caddy-app `main`, then commit + push.
 #
@@ -13,7 +13,7 @@
 set -euo pipefail
 
 MIRROR_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CADDY_APP_REPO="${CADDY_APP_REPO:-$MIRROR_ROOT/../../apps/caddy-app}"
+CADDY_APP_REPO="${CADDY_APP_REPO:-$MIRROR_ROOT/../caddy-app}"
 
 [ -d "$CADDY_APP_REPO/.git" ] || {
   echo "caddy-app repo not found at $CADDY_APP_REPO — set CADDY_APP_REPO to the meetcaddy/caddy-app checkout." >&2

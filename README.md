@@ -15,4 +15,4 @@ During the pull you redeem a one time setup code from your Caddy channel. When t
 
 ## How it is built (operators only)
 
-Generated from the canonical `apps/caddy-app/ace-plugin/` (same generated mirror discipline as the retail `caddy-plugin` mirror). To refresh after a plugin change lands on caddy-app `main`, run `scripts/refresh-from-canonical.sh` from the Bern Dev workspace, then commit and push. Never hand edit `plugin/`.
+Generated from the canonical `meetcaddy/code-base/caddy-app/ace-plugin/` (same generated mirror discipline as the retail `caddy-plugin` mirror). To refresh after a plugin change lands on caddy-app `main`, run `scripts/refresh-from-canonical.sh` from the Bern Dev workspace, then commit and push. Never hand edit `plugin/`.
