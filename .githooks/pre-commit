@@ -1,0 +1,82 @@
+#!/bin/sh
+# caddy-ace-plugin-mirror pre-commit guard: dead post-restructure paths + secret scan.
+#
+# This is a GENERATED distribution mirror (plugin/ is refreshed from the canonical
+# caddy-app source via scripts/refresh-from-canonical.sh; never hand-edit plugin/).
+# This guard lives in .githooks/ — NOT in plugin/ — so it does not violate the
+# generated-mirror discipline. It exists to catch a dead path that a regeneration
+# (or a top-level docs edit) reintroduces into a commit, the way PR #2 had to
+# repoint dead restructure paths by hand.
+#
+# Runs on STAGED changes only, before commit. Two guards, in order:
+#   1. Dead post-restructure path guard (ported from ace-framework #34) — blocks NEW
+#      references to folders dissolved/renamed in the 2026-07-10 department move.
+#   2. gitleaks secret scan (Caddy security baseline) — net-new for this repo.
+# The dead-path guard runs FIRST so it still fires on machines without gitleaks
+# installed (the gitleaks block early-exits 0 when the binary is missing).
+#
+# Activation (one-time per clone): git config core.hooksPath .githooks
+# To bypass once (NEVER for prod): git commit --no-verify
+
+# --- dead post-restructure path guard (ported from ace-framework #34) --------
+# Blocks NEW references to dead post-restructure paths (workflows/*, apps/caddy-app,
+# admin/research/caddy-rnd, admin/CANONICAL) in STAGED ADDED lines. The 2026-07-10
+# department move dissolved workflows/ and the workspace-root admin/, and renamed
+# apps/caddy-app -> meetcaddy/code-base/caddy-app; live locations in the workspace
+# CANONICAL.md. workflows/ is dead EXCEPT GitHub Actions (.github/workflows dirs,
+# actions/ workflows URLs). Escape hatches (neither disables the secret scan below):
+# put  dead-path-ok  on the offending line, or commit once with ACE_ALLOW_DEAD_PATHS=1.
+# Do NOT bypass with --no-verify.
+if [ "${ACE_ALLOW_DEAD_PATHS:-0}" != "1" ]; then
+  dp_fail=0
+  dp_added() { git diff --cached --diff-filter=ACM -U0 -- "$1" | grep '^+' | grep -v '^+++'; }
+  for f in $(git diff --cached --name-only --diff-filter=ACM); do
+    case "$f" in
+      *.md|*.html|*.json|*.txt|*.csv|*.py|*.sh|*.yml|*.yaml|*.ts|*.js|*.mjs) : ;;
+      *) continue ;;
+    esac
+    # Extract WITH leading path context so the exclusion can see the .github/ or
+    # actions/ prefix (grep -o alone would strip it).
+    wf=$(dp_added "$f" | grep -v 'dead-path-ok' \
+          | grep -oE '[./A-Za-z0-9_-]*workflows/[A-Za-z0-9._-]+' \
+          | grep -vE '\.github/workflows|actions/workflows')
+    op=$(dp_added "$f" | grep -v 'dead-path-ok' \
+          | grep -oE 'admin/research/caddy-rnd|admin/CANONICAL|apps/caddy-app')
+    dhits=$(printf '%s\n%s\n' "$wf" "$op" | grep -v '^[[:space:]]*$' | sort -u)
+    if [ -n "$dhits" ]; then
+      echo "  DEAD PATH in $f:"; printf '%s\n' "$dhits" | sed 's/^/      /'
+      dp_fail=1
+    fi
+  done
+  if [ "$dp_fail" -ne 0 ]; then
+    echo ""
+    echo "================================================================"
+    echo " COMMIT BLOCKED — dead post-restructure path(s) in staged changes."
+    echo " Those folders moved on 2026-07-10; use the live locations (CANONICAL.md):"
+    echo "   apps/caddy-app/...      -> meetcaddy/code-base/caddy-app/..."
+    echo "   workflows/caddy-ace/... -> meetcaddy/product/ace/framework/..."
+    echo " Deliberate historical mention? add  dead-path-ok  on that line, or"
+    echo " commit once with  ACE_ALLOW_DEAD_PATHS=1. Do NOT bypass with --no-verify."
+    echo "================================================================"
+    exit 1
+  fi
+fi
+
+# --- gitleaks secret scan (Caddy security baseline) --------------------------
+# Scans STAGED changes only for secrets before commit.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "WARNING: gitleaks not installed. Install with: brew install gitleaks"
+  echo "Allowing commit, but secret protection is off."
+  exit 0
+fi
+
+gitleaks protect --staged --redact --no-banner 2>&1
+rc=$?
+if [ $rc -ne 0 ]; then
+  echo ""
+  echo "❌ gitleaks detected a potential secret in your staged changes."
+  echo "   Review the redacted findings above. If false positive, add to .gitleaks.toml allowlist."
+  echo "   To bypass once (NOT recommended): git commit --no-verify"
+  exit $rc
+fi
+exit 0
